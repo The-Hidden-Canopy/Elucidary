@@ -846,7 +846,7 @@ class DesktopApp:
             if self.closing:
                 self.controller.service.close(); self.root.destroy(); return
             if error and getattr(error, "code", None) == "scan_cancelled":
-                self.status.set("Stopped. Nothing from that scan was kept; open the folder again when ready.")
+                self.status.set("Scan stopped. Some local parser-cache entries may remain; open the folder again when ready.")
             elif error: self.notify_error(error)
             else:
                 try: done(result)
