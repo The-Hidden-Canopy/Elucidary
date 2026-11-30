@@ -1,0 +1,1668 @@
+{
+  "contract_version": "2.0",
+  "adapter_version": "0.2.0",
+  "authority": "read-only-static-repository-comprehension",
+  "tools": [
+    {
+      "name": "schema",
+      "args": []
+    },
+    {
+      "name": "preflight",
+      "args": [],
+      "requires_trusted_root": true
+    },
+    {
+      "name": "summary",
+      "args": [],
+      "requires_trusted_root": true
+    },
+    {
+      "name": "search",
+      "args": [
+        {
+          "name": "query",
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        }
+      ],
+      "paginated": true,
+      "requires_trusted_root": true
+    },
+    {
+      "name": "file-items",
+      "args": [
+        {
+          "name": "path",
+          "type": "string",
+          "description": "Exact relative path from scan; lookup only",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      ],
+      "paginated": true,
+      "requires_trusted_root": true
+    },
+    {
+      "name": "inspect",
+      "args": [
+        {
+          "name": "node_id",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      ],
+      "requires_trusted_root": true
+    },
+    {
+      "name": "references",
+      "args": [
+        {
+          "name": "node_id",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        {
+          "name": "direction",
+          "enum": [
+            "all",
+            "incoming",
+            "outgoing"
+          ],
+          "default": "all"
+        }
+      ],
+      "paginated": true,
+      "requires_trusted_root": true
+    },
+    {
+      "name": "path-between",
+      "args": [
+        {
+          "name": "start_id",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        {
+          "name": "target_id",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        {
+          "name": "include_inferred",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "include_organization",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "requires_trusted_root": true
+    }
+  ],
+  "global_options": {
+    "root": {
+      "type": "string",
+      "description": "Explicit trusted local repository directory"
+    },
+    "trusted_repository": {
+      "type": "boolean",
+      "required_for": "all except schema"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "expect_snapshot": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40,
+      "default": 20
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000,
+      "default": 0
+    }
+  },
+  "response_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Elucidary response envelope",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "schema"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "type": "object"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "preflight"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/preflight"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "summary"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/summary"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "search"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/search"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "file-items"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/file-items"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "inspect"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/inspect"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "references"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/references"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "const": "path-between"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "$ref": "#/$defs/path-between"
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "elucidary-tool-response/2"
+          },
+          "adapter_version": {
+            "const": "0.2.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "authority": {
+            "const": "read-only-static-repository-comprehension"
+          },
+          "action": {
+            "enum": [
+              "schema",
+              "preflight",
+              "summary",
+              "search",
+              "file-items",
+              "inspect",
+              "references",
+              "path-between",
+              "invalid"
+            ]
+          },
+          "ok": {
+            "const": false
+          },
+          "result": {
+            "type": "null"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "E_USAGE",
+                  "E_TRUST",
+                  "E_SCOPE",
+                  "E_DEPENDENCY",
+                  "E_SCANNER",
+                  "E_CANCELLED",
+                  "E_NOT_FOUND",
+                  "E_SNAPSHOT_MISMATCH",
+                  "E_INTERNAL"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "schema",
+          "adapter_version",
+          "request_id",
+          "authority",
+          "action",
+          "ok",
+          "result",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "$defs": {
+      "node": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "end_line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parse_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "edge": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "stepEdge": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "forward",
+              "reverse"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "receipt": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "root_scope_token": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "scanner_version": {
+            "type": "string"
+          },
+          "parser_isolation": {
+            "enum": [
+              "portable",
+              "required"
+            ]
+          },
+          "files_inspected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "supported_files_found": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "supported_files_found_is_lower_bound": {
+                "type": "boolean"
+              },
+              "files_parsed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "files_listed_without_parsing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "files_not_inspected_due_to_file_limit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "by_language": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "found": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "parsed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "partial": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "not_parsed": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "found",
+                    "parsed",
+                    "partial",
+                    "not_parsed"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "unsupported_files": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unsupported_extensions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "limits": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "skipped": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "supported_files_found",
+              "supported_files_found_is_lower_bound",
+              "files_parsed",
+              "files_listed_without_parsing",
+              "files_not_inspected_due_to_file_limit",
+              "by_language",
+              "unsupported_files",
+              "unsupported_extensions",
+              "limits",
+              "skipped"
+            ]
+          },
+          "warning_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "node_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edge_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "string"
+          },
+          "graph_edge_cap_reached": {
+            "type": "boolean"
+          },
+          "graph_item_cap_reached": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "snapshot",
+          "root_scope_token",
+          "scanner_version",
+          "parser_isolation",
+          "files_inspected",
+          "coverage",
+          "warning_count",
+          "node_count",
+          "edge_count",
+          "scope",
+          "graph_edge_cap_reached",
+          "graph_item_cap_reached",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "nodePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/node"
+            },
+            "maxItems": 40
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit",
+          "next_offset",
+          "truncated"
+        ],
+        "additionalProperties": false
+      },
+      "edgePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/edge"
+            },
+            "maxItems": 40
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit",
+          "next_offset",
+          "truncated"
+        ],
+        "additionalProperties": false
+      },
+      "preflight": {
+        "type": "object",
+        "properties": {
+          "scope_accepted": {
+            "const": true
+          },
+          "ready_for_attempt": {
+            "type": "boolean"
+          },
+          "dependency_status": {
+            "type": "object",
+            "properties": {
+              "python_version": {
+                "type": "string"
+              },
+              "python_supported": {
+                "type": "boolean"
+              },
+              "elucidary_distribution_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "module_presence": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "boolean"
+                }
+              },
+              "parser_isolation": {
+                "enum": [
+                  "portable",
+                  "required"
+                ]
+              },
+              "parser_executed": {
+                "const": false
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "python_version",
+              "python_supported",
+              "elucidary_distribution_version",
+              "module_presence",
+              "parser_isolation",
+              "parser_executed",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "source_scan_performed": {
+            "const": false
+          }
+        },
+        "required": [
+          "scope_accepted",
+          "ready_for_attempt",
+          "dependency_status",
+          "source_scan_performed"
+        ],
+        "additionalProperties": false
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "node_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "edge_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "receipt",
+          "node_counts",
+          "edge_counts"
+        ],
+        "additionalProperties": false
+      },
+      "search": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "matches": {
+            "$ref": "#/$defs/nodePage"
+          }
+        },
+        "required": [
+          "receipt",
+          "matches"
+        ],
+        "additionalProperties": false
+      },
+      "file-items": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "file": {
+            "$ref": "#/$defs/node"
+          },
+          "definitions": {
+            "$ref": "#/$defs/nodePage"
+          }
+        },
+        "required": [
+          "receipt",
+          "file",
+          "definitions"
+        ],
+        "additionalProperties": false
+      },
+      "inspect": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "node": {
+            "$ref": "#/$defs/node"
+          },
+          "shape": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "line": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "maxItems": 30
+              },
+              "return_lines": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "maxItems": 30
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "line": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "maxItems": 30
+              },
+              "async": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "parameters_truncated": {
+                "type": "boolean"
+              },
+              "returns_truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available",
+              "parameters",
+              "return_lines",
+              "features",
+              "async",
+              "parameters_truncated",
+              "returns_truncated"
+            ],
+            "additionalProperties": false
+          },
+          "recorded_call_counts": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "by_resolution": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "total",
+              "truncated",
+              "by_resolution"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "receipt",
+          "node",
+          "shape",
+          "recorded_call_counts"
+        ],
+        "additionalProperties": false
+      },
+      "references": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "node": {
+            "$ref": "#/$defs/node"
+          },
+          "direction": {
+            "enum": [
+              "all",
+              "incoming",
+              "outgoing"
+            ]
+          },
+          "references": {
+            "$ref": "#/$defs/edgePage"
+          }
+        },
+        "required": [
+          "receipt",
+          "node",
+          "direction",
+          "references"
+        ],
+        "additionalProperties": false
+      },
+      "path-between": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/$defs/receipt"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "unavailable"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "$ref": "#/$defs/node"
+                },
+                "via": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/stepEdge"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "node",
+                "via"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 9
+          },
+          "limitation": {
+            "type": "string"
+          },
+          "include_inferred": {
+            "type": "boolean"
+          },
+          "include_organization": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "receipt",
+          "status",
+          "steps",
+          "limitation",
+          "include_inferred",
+          "include_organization"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "request_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Elucidary CLI arguments (descriptive JSON model; translate to CLI flags)",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "schema"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "preflight"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "summary"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "search"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "file-items"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "inspect"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository",
+          "node_id"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "references"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "direction": {
+            "enum": [
+              "all",
+              "incoming",
+              "outgoing"
+            ],
+            "default": "all"
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository",
+          "node_id"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "path-between"
+          },
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_repository": {
+            "const": true
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "expect_snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "start_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "target_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "include_inferred": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_organization": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "action",
+          "root",
+          "trusted_repository",
+          "start_id",
+          "target_id"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "request_format": "Descriptive JSON model for constructing CLI arguments; adapter accepts CLI argv, not JSON stdin."
+}

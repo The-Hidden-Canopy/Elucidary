@@ -1,0 +1,10 @@
+{
+  "name": "elucidary",
+  "version": "0.3.0",
+  "description": "Read-only repository comprehension and source evidence using Elucidary.",
+  "author": {"name": "The Hidden Canopy LLC"},
+  "homepage": "https://github.com/The-Hidden-Canopy/Elucidary",
+  "repository": "https://github.com/The-Hidden-Canopy/Elucidary",
+  "license": "Apache-2.0",
+  "keywords": ["repository", "documentation", "learning", "local-first"]
+}

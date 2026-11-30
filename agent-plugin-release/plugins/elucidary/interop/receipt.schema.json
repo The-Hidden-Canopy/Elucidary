@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Elucidary interoperation receipt profiles v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "hidden-canopy.plugin-receipt.v1"
+        },
+        "producer": {
+          "const": "elucidary"
+        },
+        "operation": {
+          "const": "repository.scan.summary"
+        },
+        "status": {
+          "const": "accepted"
+        },
+        "code": {
+          "const": "STATIC_EVIDENCE_RECORDED"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "scanner_version": {
+              "type": "string",
+              "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$"
+            },
+            "files_inspected": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "node_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 600
+            },
+            "edge_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "static_edges": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "inferred_edges": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "warning_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "unsupported_files": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "coverage_lower_bound": {
+              "type": "boolean"
+            },
+            "graph_edge_cap_reached": {
+              "type": "boolean"
+            },
+            "graph_item_cap_reached": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "scanner_version",
+            "files_inspected",
+            "node_count",
+            "edge_count",
+            "static_edges",
+            "inferred_edges",
+            "warning_count",
+            "unsupported_files",
+            "coverage_lower_bound",
+            "graph_edge_cap_reached",
+            "graph_item_cap_reached"
+          ],
+          "additionalProperties": false
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema",
+        "producer",
+        "operation",
+        "status",
+        "code",
+        "input_sha256",
+        "evidence",
+        "receipt_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "hidden-canopy.plugin-receipt.v1"
+        },
+        "producer": {
+          "const": "elucidary"
+        },
+        "operation": {
+          "const": "evidence.receipt.validate"
+        },
+        "status": {
+          "const": "accepted"
+        },
+        "code": {
+          "const": "RECEIPT_CONSISTENT"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "source_producer": {
+              "const": "dasre"
+            },
+            "matched_producer_receipt_id": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "dasre_receipt_id": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "attachment_check": {
+              "enum": [
+                "not_supplied",
+                "canonical_receipt_match"
+              ]
+            },
+            "verification_scope": {
+              "const": "canonical_metadata_consistency_only"
+            }
+          },
+          "required": [
+            "source_producer",
+            "matched_producer_receipt_id",
+            "dasre_receipt_id",
+            "attachment_check",
+            "verification_scope"
+          ],
+          "additionalProperties": false
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema",
+        "producer",
+        "operation",
+        "status",
+        "code",
+        "input_sha256",
+        "evidence",
+        "receipt_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "hidden-canopy.plugin-receipt.v1"
+        },
+        "producer": {
+          "const": "dasre"
+        },
+        "operation": {
+          "const": "evidence.validate"
+        },
+        "status": {
+          "const": "accepted"
+        },
+        "code": {
+          "const": "METADATA_ADMITTED"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "source_producer": {
+              "const": "elucidary"
+            },
+            "artifact_kind": {
+              "const": "elucidary-repository-receipt"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "artifact_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65536
+            },
+            "producer_receipt_id": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "metadata_admitted"
+                },
+                "scope": {
+                  "const": "static-repository-analysis"
+                },
+                "contract_tier": {
+                  "const": "observed"
+                }
+              },
+              "required": [
+                "status",
+                "scope",
+                "contract_tier"
+              ],
+              "additionalProperties": false
+            },
+            "attachment_check": {
+              "enum": [
+                "not_supplied",
+                "canonical_receipt_match"
+              ]
+            },
+            "verification_scope": {
+              "enum": [
+                "metadata_shape_only",
+                "canonical_receipt_consistency_only"
+              ]
+            }
+          },
+          "required": [
+            "source_producer",
+            "artifact_kind",
+            "artifact_sha256",
+            "artifact_bytes",
+            "producer_receipt_id",
+            "summary",
+            "attachment_check",
+            "verification_scope"
+          ],
+          "additionalProperties": false
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema",
+        "producer",
+        "operation",
+        "status",
+        "code",
+        "input_sha256",
+        "evidence",
+        "receipt_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "hidden-canopy.plugin-receipt.v1"
+        },
+        "producer": {
+          "const": "elucidary"
+        },
+        "operation": {
+          "enum": [
+            "capabilities.discover",
+            "repository.scan.summary",
+            "evidence.receipt.validate"
+          ]
+        },
+        "status": {
+          "const": "rejected"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "input_sha256": {
+          "type": "null"
+        },
+        "evidence": {
+          "type": "null"
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema",
+        "producer",
+        "operation",
+        "status",
+        "code",
+        "input_sha256",
+        "evidence",
+        "receipt_id"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

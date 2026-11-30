@@ -1,0 +1,20 @@
+{
+  "name": "elucidary-release",
+  "interface": {
+    "displayName": "Elucidary public repository comprehension"
+  },
+  "plugins": [
+    {
+      "name": "elucidary",
+      "source": {
+        "source": "local",
+        "path": "./plugins/elucidary"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

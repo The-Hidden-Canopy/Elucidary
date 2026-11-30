@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Elucidary to DASRE handoff profile v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "hidden-canopy.plugin-handoff.v1"
+    },
+    "producer": {
+      "const": "elucidary"
+    },
+    "consumer": {
+      "const": "dasre"
+    },
+    "operation": {
+      "const": "evidence.validate"
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "artifact_kind": {
+          "const": "elucidary-repository-receipt"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "artifact_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "producer_receipt_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "metadata_admitted"
+            },
+            "scope": {
+              "const": "static-repository-analysis"
+            },
+            "contract_tier": {
+              "const": "observed"
+            }
+          },
+          "required": [
+            "status",
+            "scope",
+            "contract_tier"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_kind",
+        "artifact_sha256",
+        "artifact_bytes",
+        "producer_receipt_id",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer",
+    "consumer",
+    "operation",
+    "input"
+  ],
+  "additionalProperties": false
+}

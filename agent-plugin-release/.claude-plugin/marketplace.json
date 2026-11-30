@@ -1,0 +1,14 @@
+{
+  "name": "elucidary-release",
+  "owner": {
+    "name": "The Hidden Canopy LLC"
+  },
+  "plugins": [
+    {
+      "name": "elucidary",
+      "source": "./plugins/elucidary",
+      "description": "Elucidary public repository comprehension"
+    }
+  ],
+  "description": "Free public agent plugin integration."
+}

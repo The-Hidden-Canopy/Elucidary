@@ -1,0 +1,6 @@
+{
+  "name": "elucidary",
+  "version": "0.3.0",
+  "description": "Read-only repository comprehension and source evidence using Elucidary.",
+  "skills": "./skills/"
+}

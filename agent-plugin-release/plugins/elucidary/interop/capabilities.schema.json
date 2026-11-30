@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hidden Canopy plugin capability manifest v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "hidden-canopy.plugin-capabilities.v1"
+    },
+    "plugin": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "network": {
+      "const": false
+    },
+    "execution": {
+      "const": false
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.]{0,127}$"
+          },
+          "input_schema": {
+            "type": "object"
+          },
+          "output_schema": {
+            "type": "object"
+          },
+          "side_effects": {
+            "const": "none"
+          }
+        },
+        "required": [
+          "id",
+          "input_schema",
+          "output_schema",
+          "side_effects"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "plugin",
+    "version",
+    "network",
+    "execution",
+    "operations"
+  ],
+  "additionalProperties": false
+}

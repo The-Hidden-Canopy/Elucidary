@@ -1,0 +1,11 @@
+{
+  "schema": "hidden-canopy.plugin-release-bundle.v1",
+  "artifacts": [
+    {
+      "slug": "elucidary",
+      "archive": "elucidary-0.3.0.zip",
+      "sha256": "66b677b6200692cf26196ceda4f59b05325c3b3ec6cd92337d44a514e0d45435",
+      "bytes": 44435
+    }
+  ]
+}
