@@ -141,6 +141,22 @@ def explain(node, edges, topic, level):
             facts.append("This is an import or include written in the source; installation and execution were not checked.")
         else:
             facts.append("This is the folder selected for the scan.")
+    elif topic == "inquiry":
+        from .repository_inquiry import inquiry
+        details = inquiry(node)
+        facts.append("Evidence inquiry: separate observed syntax, conditional interpretations and unanswered questions.")
+        facts.append(details["coverage"])
+        facts.extend("Observed syntax: " + row["claim"] for row in details["observations"])
+        if not details["observations"]:
+            facts.append("No sufficiently complete cited observations were captured for this item.")
+        facts.extend("Question: " + q["question"] + " Evidence needed: " + q["needed"] for q in details["questions"])
+        for example in details["examples"]:
+            facts.append("Illustrative counterfactual (mathematics only): " + example["expression"])
+            facts.extend(str(c["inputs"]) + " gives " + str(c["mathematical_result"]) for c in example["cases"])
+            facts.append(example["limitation"])
+        facts.extend("Unknown: " + u for u in details["unknowns"])
+        citations = [dict(line=row["citation"]["line"], text=row["citation"]["text"], truncated=False)
+                     for row in details["observations"]]
     elif topic == "inputs":
         if not shape:
             facts.append("Input details were not extracted for this item.")
@@ -239,6 +255,7 @@ def explain(node, edges, topic, level):
         if len(wanted) > len(citations):
             facts.append("Some source lines are outside this bounded excerpt; inspect the file for the rest.")
     return {"topic": topic, "level": level, "facts": facts, "source": source, "citations": citations, "connections": links, "call_sites": call_sites,
+            **({"inquiry": details} if topic == "inquiry" else {}),
             "limitation": "This describes scanned syntax, not purpose, correctness, or observed execution. Source may have changed since the scan."}
 
 
@@ -281,7 +298,7 @@ def explain_with_provider(node, edges, topic, level):
     """Local provider boundary. Repository data is never sent to an external service."""
     result = explain(node, edges, topic, level)
     try:
-        result["evidence_cards"] = _local_evidence_cards(node, result)
+        result["evidence_cards"] = [] if topic == "inquiry" else _local_evidence_cards(node, result)
         result["provider"] = {"name": "Local evidence guide", "mode": "local", "fallback": False}
     except Exception:
         # Keep the original bounded, deterministic explanation available if enrichment fails.

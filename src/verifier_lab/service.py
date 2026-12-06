@@ -381,8 +381,46 @@ class Service:
             db.execute("DELETE FROM repository_progress WHERE repo_id=?", (repo_id,))
         return {"cleared": True}
 
+    def repository_inquiry_history(self, repo_id, node_id, scan_id):
+        with self.store.lock:
+            self._check_repository_scan(repo_id,scan_id)
+            if self.repository_content_access.get(repo_id)!="adult":
+                raise ServiceError(403,"adult_session_required")
+            node=self.repository_snapshots.get(repo_id,{}).get(node_id)
+            if not node or not node.get("sha256"):
+                raise ServiceError(409,"source_unavailable","Select a source item.")
+            rows=self.store.q("SELECT * FROM repository_inquiry_history WHERE repo_id=? AND node_id=? ORDER BY revision",(repo_id,node_id))
+            return [{**dict(r),"evidence":jload(r["evidence_json"]),
+                     "source_changed":r["source_digest"]!=node.get("sha256"),
+                     "review_authority":"operator; not independently verified"} for r in rows]
+
+    def repository_record_inquiry(self, repo_id, node_id, scan_id, expected_revision, question, interpretation, disposition, reason):
+        if (type(expected_revision) is not int or expected_revision < 0 or
+            disposition not in ("open","supported","contradicted","insufficient") or
+            any(not isinstance(v,str) or not v.strip() or len(v)>2000 for v in (question,interpretation,reason))):
+            raise ServiceError(422,"bad_inquiry_record")
+        with self.store.tx() as db:
+            self._check_repository_scan(repo_id,scan_id)
+            if self.repository_content_access.get(repo_id)!="adult":
+                raise ServiceError(403,"adult_session_required")
+            node=self.repository_snapshots.get(repo_id,{}).get(node_id)
+            if not node or not node.get("sha256") or not node.get("path"):
+                raise ServiceError(409,"source_unavailable","Select a source item.")
+            previous=db.execute("SELECT MAX(revision) FROM repository_inquiry_history WHERE repo_id=? AND node_id=?",(repo_id,node_id)).fetchone()[0] or 0
+            if previous!=expected_revision:
+                raise ServiceError(409,"inquiry_revision_changed","Reload the inquiry history first.")
+            from .repository_inquiry import inquiry
+            detail=inquiry(node)
+            evidence={"source":{"path":node["path"],"line":node.get("line"),"sha256":node["sha256"]},
+                      "observations":detail["observations"],"coverage":detail["coverage"],
+                      "unknowns":detail["unknowns"]}
+            db.execute("INSERT INTO repository_inquiry_history VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                       (repo_id,node_id,previous+1,scan_id,node["sha256"],jdump(evidence),question.strip(),
+                        interpretation.strip(),disposition,reason.strip(),now_iso()))
+        return {"revision":previous+1,"review_authority":"operator; not independently verified"}
+
     def repository_explain(self, repo_id, node_id, topic, level, scan_id, use_local_assistant=False):
-        if not isinstance(node_id, str) or topic not in ("overview", "inputs", "returns", "structure", "calls", "connections") or level not in ("beginner", "explore", "technical"):
+        if not isinstance(node_id, str) or topic not in ("overview", "inputs", "returns", "structure", "calls", "connections", "inquiry") or level not in ("beginner", "explore", "technical"):
             raise ServiceError(422, "bad_explanation_request")
         if type(use_local_assistant) is not bool:
             raise ServiceError(422, "bad_explanation_request")

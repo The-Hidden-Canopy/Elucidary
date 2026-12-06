@@ -58,6 +58,12 @@ CREATE TABLE IF NOT EXISTS repository_shelf(
   location_id TEXT PRIMARY KEY, path TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS repository_progress(
   repo_id TEXT NOT NULL, node_id TEXT NOT NULL, fingerprint TEXT, PRIMARY KEY(repo_id,node_id));
+CREATE TABLE IF NOT EXISTS repository_inquiry_history(
+  repo_id TEXT NOT NULL, node_id TEXT NOT NULL, revision INTEGER NOT NULL,
+  scan_id TEXT NOT NULL, source_digest TEXT NOT NULL, evidence_json TEXT NOT NULL,
+  question TEXT NOT NULL, interpretation TEXT NOT NULL, disposition TEXT NOT NULL,
+  reason TEXT NOT NULL, recorded_at TEXT NOT NULL,
+  PRIMARY KEY(repo_id,node_id,revision));
 CREATE TABLE IF NOT EXISTS seq(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 """
 

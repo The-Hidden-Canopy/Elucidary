@@ -8,8 +8,9 @@ Elucidary is a standalone desktop application from The Hidden Canopy LLC, releas
 
 - Scan a repository and browse its files, functions, classes, and written calls.
 - Explore a visual map, follow possible callers, and jump back to the cited source.
-- Read source-grounded explanations and practice questions at different levels.
-- Add labels and review marks, reopen saved repositories, and compare rescans.
+- Read source-grounded explanations and practice questions at different levels. The Inquiry topic separates cited observations, unanswered questions, and evidence required for a deeper explanation; a bounded arithmetic example is available for fully captured simple Python functions.
+- Set optional session-local operator context (experience, familiar languages, goals and preferred teaching style); explanations adjust to that context without transmitting the profile.
+- Add labels and review marks, reopen saved repositories, and compare rescans. Use the local investigation notebook to record and revisit interpretations as source evidence changes. See [engineering comprehension](docs/ENGINEERING_COMPREHENSION.md).
 - Inspect coverage: unsupported, skipped, generated, binary, or unparsable files are reported.
 
 Python, JavaScript, TypeScript/TSX/JSX, C/C++/CUDA, C#, and Rust source are supported with the included parser dependencies. Relationships inferred from syntax are marked as inferred. They are not proof that a call executes or resolves to that target at runtime.

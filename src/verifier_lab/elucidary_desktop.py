@@ -198,6 +198,7 @@ class DesktopController:
         self.audience = None
         self.route = None
         self.index = None
+        self.operator_context = None  # Explicit session-local learning profile.
         self.scan_limits = None  # None: the desktop bounds for the chosen options
 
     def clear(self):
@@ -247,7 +248,13 @@ class DesktopController:
 
     def explain(self, topic, level, use_model=False):
         repo, ident, sid = self.context()
-        return self.service.repository_explain(repo, ident, topic, level, sid, use_local_assistant=use_model)
+        profile = self.operator_context
+        language = self.nodes[ident].get("language")
+        effective = profile.level(language) if profile else level
+        result = self.service.repository_explain(repo, ident, topic, effective, sid, use_local_assistant=use_model)
+        if profile:
+            result["operator_context"] = profile.guidance(language)
+        return result
 
     def label(self, label):
         repo, ident, sid = self.context()
@@ -297,6 +304,10 @@ class DesktopController:
 
 def format_explanation(result):
     lines = list(result["facts"])
+    profile = result.get("operator_context")
+    if profile:
+        lines[:0] = [f"Your learning context: {profile['experience']} | {profile['goal']} | {profile['style']}",
+                     *profile["guidance"], ""]
     source = result.get("source") or {}
     if source.get("path"):
         lines.append(f"\nSource: {source['path']}:{source.get('line') or '?'} · SHA-256 {source.get('sha256') or 'unavailable'}")
@@ -596,11 +607,14 @@ class DesktopApp:
         learn_controls = ttk.Frame(learn); learn_controls.pack(fill="x")
         ttk.Label(learn_controls, text="Explain").pack(side="left")
         topics = ttk.Combobox(learn_controls, textvariable=self.topic, state="readonly", width=16,
-            values=("Overview", "Inputs", "Returns", "Structure", "Calls", "Connections")); topics.pack(side="left", padx=4)
+            values=("Overview", "Inputs", "Returns", "Structure", "Calls", "Connections", "Inquiry")); topics.pack(side="left", padx=4)
         ttk.Button(learn_controls, text="Show explanation", command=self.explain).pack(side="left")
+        ttk.Button(learn_controls, text="Operator context", command=self.edit_operator_context).pack(side="left", padx=4)
         self.model_check = ttk.Checkbutton(learn, text="Also ask configured isolated local model (adult only; may be wrong)", variable=self.use_model)
         self.model_check.pack(anchor="w")
         ttk.Button(learn, text="Configure isolated local model…", command=self.configure_model).pack(anchor="w")
+        ttk.Button(learn, text="Inspect workload receipt", command=self.inspect_workload).pack(anchor="w")
+        ttk.Button(learn, text="Investigation notebook", command=self.investigation_notebook).pack(anchor="w")
         self.learn_text = self.text_area(learn, height=12)
         call_tools = ttk.Notebook(calls_tab); call_tools.pack(fill="both", expand=True)
         written_calls, incoming_calls = ttk.Frame(call_tools, padding=3), ttk.Frame(call_tools, padding=3)
@@ -846,7 +860,7 @@ class DesktopApp:
             if self.closing:
                 self.controller.service.close(); self.root.destroy(); return
             if error and getattr(error, "code", None) == "scan_cancelled":
-                self.status.set("Scan stopped. Some local parser-cache entries may remain; open the folder again when ready.")
+                self.status.set("Stopped. Some local parser-cache entries may remain; open the folder again when ready.")
             elif error: self.notify_error(error)
             else:
                 try: done(result)
@@ -892,6 +906,7 @@ class DesktopApp:
 
     def audience_changed(self, *_):
         if self.busy: return
+        self.controller.operator_context = None
         self.clear_view(); self.shelf_items = []; self.shelf_box.set(""); self.shelf_box.configure(values=(), state="disabled")
         adult = self.audience_key() == "adult"
         for button in (self.refresh_shelf_button, self.use_shelf_button, self.forget_button, self.remember_button):
@@ -1533,6 +1548,98 @@ class DesktopApp:
             self.clear_view()
             self.status.set("Local model configured for this session. Open the repository again to check isolation and enable the opt-in control.")
         except (OSError, ValueError) as exc: self.notify_error(exc)
+
+    def investigation_notebook(self):
+        if self.busy or not self.controller.data or self.audience_key()!="adult":
+            self.status.set("Open a repository in an adult session to use the investigation notebook."); return
+        svc=self.controller.service
+        try:
+            repo,ident,sid=self.controller.context()
+            history=svc.repository_inquiry_history(repo,ident,sid)
+        except ServiceError as exc:
+            self.notify_error(exc); return
+        tk,ttk=self.tk,self.ttk
+        dlg=tk.Toplevel(self.root); dlg.title("Investigation notebook")
+        dlg.transient(self.root)
+        body=ttk.Frame(dlg,padding=12); body.pack(fill="both",expand=True)
+        ttk.Label(body,text="Your interpretation is recorded against the scanned revision, not independently verified.",wraplength=600).pack(anchor="w")
+        area=self.text_area(body,height=12)
+        lines=[]
+        for row in history:
+            lines.extend([f"Revision {row['revision']} | {row['recorded_at']} | "+("different source revision" if row["source_changed"] else "same source digest"),
+                          "Question: "+row["question"],"Interpretation: "+row["interpretation"],
+                          "Operator disposition: "+row["disposition"],"Reason: "+row["reason"],
+                          "Source SHA-256: "+row["source_digest"],""])
+        self.write(area,"\n".join(lines) or "No inquiry revisions yet.")
+        question=tk.StringVar(value=history[-1]["question"] if history else "")
+        interpretation=tk.StringVar(value=history[-1]["interpretation"] if history else "")
+        reason=tk.StringVar()
+        disposition=tk.StringVar(value="open")
+        for label,var in (("Question",question),("Competing or revised interpretation",interpretation),("Reason / what evidence changed?",reason)):
+            ttk.Label(body,text=label).pack(anchor="w")
+            ttk.Entry(body,textvariable=var,width=74).pack(fill="x")
+        ttk.Combobox(body,textvariable=disposition,state="readonly",values=("open","supported","contradicted","insufficient")).pack(anchor="w")
+        error=tk.StringVar();ttk.Label(body,textvariable=error,wraplength=600).pack(anchor="w")
+        def save():
+            try:
+                result=svc.repository_record_inquiry(repo,ident,sid,history[-1]["revision"] if history else 0,
+                                                      question.get(),interpretation.get(),disposition.get(),reason.get())
+            except ServiceError as exc: error.set(str(exc));return
+            dlg.destroy(); self.status.set(f"Saved operator inquiry revision {result['revision']} locally.")
+        ttk.Button(body,text="Append revision locally",command=save).pack(anchor="w")
+        ttk.Button(body,text="Close",command=dlg.destroy).pack(anchor="w")
+
+    def edit_operator_context(self):
+        if self.busy: return
+        from .operator_context import OperatorContext
+        tk, ttk = self.tk, self.ttk
+        dlg=tk.Toplevel(self.root); dlg.title("How can Elucidary help you?")
+        dlg.transient(self.root)
+        previous=self.controller.operator_context
+        experience=tk.StringVar(value=previous.experience if previous else "novice")
+        languages=tk.StringVar(value=", ".join(previous.languages) if previous else "")
+        goal=tk.StringVar(value=previous.goal if previous else "learn syntax")
+        style=tk.StringVar(value=previous.style if previous else "step by step")
+        body=ttk.Frame(dlg,padding=12); body.pack(fill="both",expand=True)
+        for title,var,choices in (
+            ("Who are you as a learner?",experience,("novice","intermediate","advanced")),
+            ("Which languages do you know? (e.g. Python, C++, Rust)",languages,None),
+            ("How can I help you?",goal,("learn syntax","understand architecture","interpret measurements","review evidence")),
+            ("How would you like explanations?",style,("step by step","concise","worked examples"))):
+            ttk.Label(body,text=title).pack(anchor="w")
+            widget=ttk.Combobox(body,textvariable=var,state="readonly",values=choices,width=44) if choices else ttk.Entry(body,textvariable=var,width=48)
+            widget.pack(fill="x",pady=(0,8))
+        error=tk.StringVar(); ttk.Label(body,textvariable=error,wraplength=380).pack(anchor="w")
+        def apply():
+            try: profile=OperatorContext.create(experience.get(),languages.get(),goal.get(),style.get())
+            except ValueError as exc: error.set(str(exc)); return
+            self.controller.operator_context=profile
+            self.level.set({"beginner":"Getting started","explore":"Explore together","technical":"Technical"}[profile.level()])
+            self.topic.set("Inquiry" if profile.goal=="review evidence" else "Overview")
+            dlg.destroy(); self.level_changed()
+            self.status.set("Operator context applied for this session. No profile data saved or sent.")
+        def reset():
+            self.controller.operator_context=None
+            dlg.destroy(); self.level_changed()
+            self.status.set("Operator context cleared.")
+        ttk.Button(body,text="Apply for this session",command=apply).pack(side="left")
+        ttk.Button(body,text="Clear context",command=reset).pack(side="left",padx=5)
+        ttk.Button(body,text="Cancel",command=dlg.destroy).pack(side="left")
+
+    def inspect_workload(self):
+        if self.busy or self.audience_key() != "adult":
+            self.status.set("Workload receipt inspection is available in adult sessions only."); return
+        from tkinter import filedialog
+        from .repository_workload import MAX_BYTES, analyze_receipt, format_report
+        path = filedialog.askopenfilename(parent=self.root, title="Choose a trusted measurement receipt", filetypes=[("JSON receipts","*.json")])
+        if not path: return
+        try:
+            with open(path,"rb") as f: raw=f.read(MAX_BYTES+1)
+            result=analyze_receipt(raw)
+            self.write(self.learn_text,format_report(result))
+            self.status.set("Measurement receipt inspected; no workload was executed.")
+        except (OSError, ValueError, RecursionError) as exc:
+            self.status.set("Could not read workload receipt: "+str(exc)[:250])
 
     def explain(self):
         if self.busy or not self.controller.data: return
