@@ -428,6 +428,37 @@ class RepositoryMapTests(unittest.TestCase):
             finally:
                 svc.close()
 
+    def test_source_reader_refuses_reported_reparse_points_without_link_privilege(self):
+        # Exercise the portable reader using synthetic filesystem metadata.
+        # Native symlink coverage remains a separate integration test below.
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from verifier_lab import repository_map
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            normal = root / "normal.py"
+            normal.write_bytes(b"ordinary source")
+            self.assertEqual(repository_map._read_source(root, Path("normal.py")),
+                             b"ordinary source")
+            real_lstat = Path.lstat
+            for relative, marked in (
+                (Path("linked.py"), root / "linked.py"),
+                (Path("linked_dir") / "child.py", root / "linked_dir"),
+            ):
+                with self.subTest(relative=relative):
+                    def lstat(path):
+                        if path == marked:
+                            return SimpleNamespace(st_file_attributes=0x400,
+                                                   st_mode=0)
+                        return real_lstat(path)
+                    with patch.object(repository_map.os, "supports_dir_fd", set()), \
+                         patch.object(Path, "lstat", lstat), \
+                         patch.object(Path, "is_symlink", return_value=False), \
+                         patch.object(repository_map.os, "open") as opened:
+                        with self.assertRaisesRegex(OSError, "link or reparse point"):
+                            repository_map._read_source(root, relative)
+                        opened.assert_not_called()
+
     def test_source_reader_refuses_linked_files_and_directories(self):
         from verifier_lab.repository_map import _read_source
         import os
