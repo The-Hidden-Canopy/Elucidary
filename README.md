@@ -1,5 +1,23 @@
 # Elucidary
 
+[English](#english-overview) · [简体中文](#简体中文) · [日本語](#日本語) · [Français](#français)
+
+### English overview
+
+Elucidary is a local desktop app for understanding source code. It maps files and code relationships, points back to the relevant source, and distinguishes what was observed from what was inferred.
+
+### 简体中文
+
+Elucidary 是一款用于理解源代码的本地桌面应用。它绘制文件和代码关系图，链接到相关源码，并区分直接观察到的信息与推断结果。
+
+### 日本語
+
+Elucidary は、ソースコードを理解するためのローカルデスクトップアプリです。ファイルやコードの関係を可視化し、該当するソースに戻って確認できます。確認できた事実と推定は区別して表示します。
+
+### Français
+
+Elucidary est une application de bureau locale pour comprendre le code source. Elle cartographie les fichiers et leurs relations, renvoie aux passages concernés et distingue les observations des déductions.
+
 **Understand a repository, follow its connections, and learn from the source.**
 
 Elucidary is a standalone desktop application from The Hidden Canopy LLC, released under **Apache 2.0** and the **[Open Canopy Contract](OPEN_CANOPY_CONTRACT.md)**. It runs locally without an account, subscription, browser, or local web server.
